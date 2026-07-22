@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialBoost - Premium Social Media Growth Platform | Boost Your Social Presence</title>
+    <meta name="description" content="SocialBoost is the #1 social media growth platform offering real followers, likes, views & engagement for Instagram, YouTube, TikTok, Twitter & more. Get instant delivery, 24/7 support, and premium quality service.">
+    <meta name="keywords" content="buy followers, buy likes, social media growth, Instagram followers, YouTube subscribers, TikTok followers, social media marketing">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <!-- Three.js for 3D Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-light: #8B85FF;
+            --secondary: #FF6B6B;
+            --accent: #4ECDC4;
+            --dark: #0A0A1A;
+            --darker: #050510;
+            --light: #FFFFFF;
+            --gray: #94A3B8;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-light);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.05s;
+        }
+
+        /* Particle Background */
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 3D Canvas */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            transition: all 0.3s;
+            background: rgba(10, 10, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .navbar.scrolled {
+            padding: 0.8rem 2rem;
+            background: rgba(10, 10, 26, 0.95);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+            cursor: pointer;
+        }
+
+        @keyframes glow {
+            0% { filter: drop-shadow(0 0 5px var(--primary)); }
+            100% { filter: drop-shadow(0 0 20px var(--primary)); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--light);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .playstore-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.5rem;
+            background: linear-gradient(135deg, #00C853, #69F0AE);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 15px rgba(0, 200, 83, 0.3);
+        }
+
+        .playstore-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 200, 83, 0.5);
+        }
+
+        .playstore-btn i {
+            font-size: 1.2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            padding: 6rem 2rem 4rem;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            margin-bottom: 2rem;
+            animation: float 3s ease-in-out infinite;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--light) 0%, var(--primary-light) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--gray);
+            margin-bottom: 3rem;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(108, 99, 255, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--light);
+            border: 2px solid var(--glass-border);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: rgba(108, 99, 255, 0.1);
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .btn-playstore {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            border: 2px solid #00C853;
+            box-shadow: 0 10px 30px rgba(0, 200, 83, 0.2);
+        }
+
+        .btn-playstore:hover {
+            background: linear-gradient(135deg, #00C853, #69F0AE);
+            border-color: transparent;
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0, 200, 83, 0.4);
+        }
+
+        /* Section Common Styles */
+        .section {
+            position: relative;
+            z-index: 1;
+            padding: 6rem 2rem;
+        }
+
+        .section-dark {
+            background: rgba(10, 10, 26, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--light), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title p {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(108, 99, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .stat-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+
+        /* Services Section */
+        .services-grid {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.5s;
+        }
+
+        .service-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .service-card:hover {
+            transform: translateY(-15px) rotateX(5deg);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary);
+        }
+
+        .service-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            display: block;
+            transition: transform 0.5s;
+        }
+
+        .service-card:hover .service-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .service-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .service-card p {
+            color: var(--gray);
+            margin-bottom: 1rem;
+        }
+
+        .service-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+
+        /* Description Cards */
+        .description-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .description-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s;
+        }
+
+        .description-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .description-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-light);
+        }
+
+        .description-card p {
+            color: var(--gray);
+            line-height: 1.8;
+        }
+
+        /* App Section */
+        .app-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .app-phone-mockup {
+            width: 300px;
+            height: 600px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 40px;
+            margin: 0 auto 3rem;
+            border: 3px solid var(--glass-border);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            animation: floatPhone 4s ease-in-out infinite;
+        }
+
+        @keyframes floatPhone {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+
+        .app-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 35px;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .app-screen i {
+            font-size: 5rem;
+            color: white;
+        }
+
+        .app-screen h3 {
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        /* FAQ Section */
+        .faq-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .faq-question {
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+
+        .faq-question:hover {
+            background: rgba(108, 99, 255, 0.1);
+        }
+
+        .faq-question i {
+            transition: transform 0.3s;
+            color: var(--primary-light);
+        }
+
+        .faq-item.active .faq-question i {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 0 2rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            color: var(--gray);
+            line-height: 1.8;
+        }
+
+        .faq-item.active .faq-answer {
+            padding: 0 2rem 1.5rem;
+            max-height: 500px;
+        }
+
+        /* Content Sections (Terms, Privacy) */
+        .content-section {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 3rem;
+        }
+
+        .content-section h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem;
+            color: var(--primary-light);
+        }
+
+        .content-section h3:first-child {
+            margin-top: 0;
+        }
+
+        .content-section p {
+            color: var(--gray);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .content-section ul {
+            list-style: disc;
+            padding-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .content-section ul li {
+            color: var(--gray);
+            line-height: 2;
+        }
+
+        /* Contact Section */
+        .contact-grid {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .contact-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .contact-card i {
+            font-size: 2.5rem;
+            color: var(--primary-light);
+            margin-bottom: 1rem;
+        }
+
+        .contact-card h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-card p {
+            color: var(--gray);
+        }
+
+        /* Footer */
+        .footer {
+            position: relative;
+            z-index: 1;
+            background: rgba(10, 10, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+            padding: 4rem 2rem 2rem;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-col h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--light);
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-col ul li a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--primary-light);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            color: var(--gray);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 3rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero p { font-size: 1rem; }
+            .nav-links { display: none; }
+            .section-title h2 { font-size: 2rem; }
+            .stat-number { font-size: 2rem; }
+            .content-section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <!-- Particle Background -->
+    <div id="particles-js"></div>
+    
+    <!-- 3D Background -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="nav-logo" onclick="scrollToTop()">🚀 SocialBoost</div>
+            <div class="nav-links" id="navLinks">
+                <a onclick="scrollToSection('home')">Home</a>
+                <a onclick="scrollToSection('services')">Services</a>
+                <a onclick="scrollToSection('why-us')">Why Us</a>
+                <a onclick="scrollToSection('app')">Mobile App</a>
+                <a onclick="scrollToSection('faq')">FAQ</a>
+                <a onclick="scrollToSection('contact')">Contact</a>
+                <button class="playstore-btn" onclick="downloadApp()">
+                    <i class="fab fa-google-play"></i> Install App
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-star" style="color: #FFD700;"></i> #1 Social Media Growth Platform 2026
+            </div>
+            <h1>Supercharge Your Social Presence</h1>
+            <p>Experience the future of social media growth with our cutting-edge platform. We provide real, high-quality followers, likes, and engagement for all major social media platforms. Fast delivery, authentic results, and 24/7 premium support.</p>
+            <div class="hero-buttons">
+                <a href="#" class="btn btn-primary" onclick="scrollToSection('services')">
+                    <i class="fas fa-rocket"></i> Explore Services
+                </a>
+                <a href="#" class="btn btn-outline" onclick="scrollToSection('contact')">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </a>
+                <a href="#" class="btn btn-playstore" onclick="downloadApp()">
+                    <i class="fab fa-google-play"></i> Download App
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="section" id="stats">
+        <div class="section-title">
+            <h2>Our Achievements</h2>
+            <p>Numbers speak louder than words. Here's what we've accomplished with our premium social media growth services.</p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-icon">👥</span>
+                <div class="stat-number" data-target="50000">0</div>
+                <div class="stat-label">Happy Customers Worldwide</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">📦</span>
+                <div class="stat-number" data-target="10000000">0</div>
+                <div class="stat-label">Orders Successfully Completed</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">⚡</span>
+                <div class="stat-number" data-target="99">0</div>
+                <div class="stat-label">% Service Uptime Guaranteed</div>
+            </div>
+            <div class="stat-card">
+                <span class="stat-icon">🎯</span>
+                <div class="stat-number" data-target="247">0</div>
+                <div class="stat-label">Customer Support Available</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="section section-dark" id="services">
+        <div class="section-title">
+            <h2>Our Premium Services</h2>
+            <p>Choose from our comprehensive range of social media growth services. Each service is designed to deliver real, organic-looking growth that boosts your online presence authentically.</p>
+        </div>
+        <div class="services-grid" id="servicesGrid">
+            <!-- Services loaded dynamically -->
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="section" id="why-us">
+        <div class="section-title">
+            <h2>Why Choose SocialBoost?</h2>
+            <p>We're not just another social media service. We're your growth partner with proven results and unmatched quality.</p>
+        </div>
+        <div class="description-grid">
+            <div class="description-card">
+                <h3>🚀 Lightning Fast Delivery</h3>
+                <p>Our advanced delivery system ensures your orders start processing within minutes. Most orders are completed within hours, not days. We use intelligent drip-feed technology to deliver growth naturally and safely.</p>
+            </div>
+            <div class="description-card">
+                <h3>🛡️ 100% Safe & Secure</h3>
+                <p>Your account safety is our top priority. We use only legitimate methods that comply with platform guidelines. All payments are encrypted, and your personal information is never shared with third parties.</p>
+            </div>
+            <div class="description-card">
+                <h3>💎 Premium Quality</h3>
+                <p>Unlike competitors who deliver fake or bot accounts, we provide real, high-quality engagement. Our followers have profile pictures, posts, and activity that make them indistinguishable from organic followers.</p>
+            </div>
+            <div class="description-card">
+                <h3>🔄 Refill Guarantee</h3>
+                <p>If you experience any drop in followers or engagement, we'll refill them for free. Our retention rate is industry-leading, but we stand behind our service with a comprehensive refill policy.</p>
+            </div>
+            <div class="description-card">
+                <h3>📊 Real-Time Analytics</h3>
+                <p>Track your order progress in real-time with our intuitive dashboard. Monitor delivery status, view detailed analytics, and manage all your orders from one centralized platform.</p>
+            </div>
+            <div class="description-card">
+                <h3>💬 24/7 Dedicated Support</h3>
+                <p>Our support team is available around the clock to assist you. Whether you have questions about our services, need help with an order, or want expert advice on growing your social media presence, we're here to help.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Download Section -->
+    <section class="section section-dark" id="app">
+        <div class="section-title">
+            <h2>Get Our Mobile App</h2>
+            <p>Manage your social media growth on the go with our powerful Android application. Place orders, track progress, and get instant notifications - all from your smartphone.</p>
+        </div>
+        <div class="app-content">
+            <div class="app-phone-mockup">
+                <div class="app-screen">
+                    <i class="fas fa-rocket"></i>
+                    <h3>SocialBoost</h3>
+                    <p style="color: white; opacity: 0.9;">Available on Android</p>
+                </div>
+            </div>
+            <br>
+            <a href="#" class="btn btn-playstore" onclick="downloadApp()" style="font-size: 1.2rem; padding: 1.2rem 3rem;">
+                <i class="fab fa-google-play" style="font-size: 1.5rem;"></i> 
+                Download from Play Store
+            </a>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section" id="faq">
+        <div class="section-title">
+            <h2>Frequently Asked Questions</h2>
+            <p>Find answers to the most common questions about our social media growth services.</p>
+        </div>
+        <div class="faq-container" id="faqContainer">
+            <!-- FAQ loaded dynamically -->
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section section-dark" id="contact">
+        <div class="section-title">
+            <h2>Get In Touch</h2>
+            <p>Have questions or need assistance? We're here to help. Reach out to us through any of the channels below.</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-card">
+                <i class="fas fa-envelope"></i>
+                <h3>Email Support</h3>
+                <p>Send us your queries anytime</p>
+                <a href="mailto:ataaiindia@gmail.com" style="color: var(--primary-light); text-decoration: none; font-weight: 600;">ataaiindia@gmail.com</a>
+            </div>
+            <div class="contact-card">
+                <i class="fas fa-phone"></i>
+                <h3>Phone Support</h3>
+                <p>Call us for immediate assistance</p>
+                <a href="tel:+917970039302" style="color: var(--primary-light); text-decoration: none; font-weight: 600;">+91 79700 39302</a>
+            </div>
+            <div class="contact-card">
+                <i class="fas fa-comments"></i>
+                <h3>Live Chat</h3>
+                <p>Chat with our support team in real-time</p>
+                <p style="color: var(--gray);">Available 24/7</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>About SocialBoost</h4>
+                <p style="color: var(--gray);">SocialBoost is the premier social media growth platform, helping thousands of influencers, businesses, and content creators build their online presence with real, authentic engagement since 2020.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a onclick="scrollToSection('home')">Home</a></li>
+                    <li><a onclick="scrollToSection('services')">Services</a></li>
+                    <li><a onclick="scrollToSection('faq')">FAQ</a></li>
+                    <li><a onclick="scrollToSection('contact')">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a onclick="openModal('terms')">Terms of Service</a></li>
+                    <li><a onclick="openModal('privacy')">Privacy Policy</a></li>
+                    <li><a onclick="openModal('refund')">Refund Policy</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Info</h4>
+                <ul>
+                    <li><i class="fas fa-envelope"></i> <a href="mailto:ataaiindia@gmail.com">ataaiindia@gmail.com</a></li>
+                    <li><i class="fas fa-phone"></i> <a href="tel:+917970039302">+91 79700 39302</a></li>
+                    <li><i class="fas fa-map-marker-alt"></i> India</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 SocialBoost. All rights reserved. Made with ❤️ for social media enthusiasts worldwide.</p>
+        </div>
+    </footer>
+
+    <!-- Modal for Terms, Privacy, etc. -->
+    <div class="modal" id="contentModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.custom-cursor');
+        const cursorDot = document.querySelector('.cursor-dot');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+            cursorDot.style.left = e.clientX - 3 + 'px';
+            cursorDot.style.top = e.clientY - 3 + 'px';
+        });
+
+        document.addEventListener('mousedown', () => {
+            cursor.style.transform = 'scale(1.5)';
+            cursorDot.style.transform = 'scale(2)';
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursor.style.transform = 'scale(1)';
+            cursorDot.style.transform = 'scale(1)';
+        });
+
+        // Play Store Download Function
+        function downloadApp() {
+            const apkUrl = 'https://drive.google.com/file/d/1UqEAsbSWp7dHCGaZSQZ2PDc6dA9fbxQL/view?usp=drivesdk';
+            window.open(apkUrl, '_blank');
+        }
+
+        // Scroll Functions
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Initialize Particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: '#6C63FF' },
+                shape: { type: 'circle' },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: { enable: true, distance: 150, color: '#6C63FF', opacity: 0.2, width: 1 },
+                move: { enable: true, speed: 2, direction: 'none', random: true, straight: false, out_mode: 'out', bounce: false }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: { onhover: { enable: true, mode: 'repulse' }, onclick: { enable: true, mode: 'push' }, resize: true },
+                modes: { repulse: { distance: 100, duration: 0.4 }, push: { particles_nb: 4 } }
+            },
+            retina_detect: true
+        });
+
+        // Three.js 3D Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+
+        const geometry1 = new THREE.IcosahedronGeometry(1, 0);
+        const geometry2 = new THREE.OctahedronGeometry(0.8, 0);
+        const geometry3 = new THREE.TetrahedronGeometry(0.6, 0);
+        
+        const material = new THREE.MeshPhongMaterial({
+            color: 0x6C63FF,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.3
+        });
+
+        const shapes = [];
+        for (let i = 0; i < 20; i++) {
+            const geometries = [geometry1, geometry2, geometry3];
+            const mesh = new THREE.Mesh(geometries[Math.floor(Math.random() * geometries.length)], material);
+            mesh.position.x = (Math.random() - 0.5) * 30;
+            mesh.position.y = (Math.random() - 0.5) * 20;
+            mesh.position.z = (Math.random() - 0.5) * 15;
+            mesh.rotation.x = Math.random() * Math.PI;
+            mesh.rotation.y = Math.random() * Math.PI;
+            shapes.push(mesh);
+            scene.add(mesh);
+        }
+
+        const light1 = new THREE.AmbientLight(0x404040, 0.5);
+        const light2 = new THREE.PointLight(0x6C63FF, 1, 50);
+        light2.position.set(5, 5, 5);
+        scene.add(light1, light2);
+        camera.position.z = 10;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            shapes.forEach((shape, index) => {
+                shape.rotation.x += 0.001;
+                shape.rotation.y += 0.002;
+                shape.position.y += Math.sin(Date.now() * 0.001 + index) * 0.01;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Counter Animation
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 100;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                    element.textContent = target.toLocaleString();
+                } else {
+                    element.textContent = Math.floor(current).toLocaleString();
+                }
+            }, 20);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumbers = entry.target.querySelectorAll('.stat-number');
+                    statNumbers.forEach(stat => {
+                        const target = parseInt(stat.getAttribute('data-target'));
+                        animateCounter(stat, target);
+                    });
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const statsSection = document.getElementById('stats');
+        if (statsSection) {
+            observer.observe(statsSection);
+        }
+
+        // Load Services
+        const services = [
+            { icon: 'fab fa-instagram', name: 'Instagram Followers', description: 'High-quality, real followers with profile pictures and posts. Boost your Instagram presence organically.', price: 'From ₹299/1K', color: '#E4405F' },
+            { icon: 'fab fa-youtube', name: 'YouTube Subscribers', description: 'Grow your channel with real subscribers who engage with your content. Watch your channel authority grow.', price: 'From ₹499/1K', color: '#FF0000' },
+            { icon: 'fab fa-tiktok', name: 'TikTok Followers', description: 'Go viral on TikTok with real followers who interact with your content. Increase your visibility and reach.', price: 'From ₹249/1K', color: '#000000' },
+            { icon: 'fab fa-twitter', name: 'Twitter Followers', description: 'Build your Twitter audience with authentic followers. Enhance your social proof and credibility.', price: 'From ₹199/1K', color: '#1DA1F2' },
+            { icon: 'fab fa-facebook', name: 'Facebook Page Likes', description: 'Boost your Facebook page with real likes from active users. Grow your community and engagement.', price: 'From ₹299/1K', color: '#1877F2' },
+            { icon: 'fab fa-spotify', name: 'Spotify Plays', description: 'Get more streams on Spotify with real plays. Increase your music\'s visibility and attract organic listeners.', price: 'From ₹349/1K', color: '#1DB954' }
+        ];
+
+        const servicesGrid = document.getElementById('servicesGrid');
+        if (servicesGrid) {
+            servicesGrid.innerHTML = services.map(service => `
+                <div class="service-card">
+                    <span class="service-icon" style="color: ${service.color};">
+                        <i class="${service.icon}"></i>
+                    </span>
+                    <h3>${service.name}</h3>
+                    <p>${service.description}</p>
+                    <div class="service-price">${service.price}</div>
+                </div>
+            `).join('');
+        }
+
+        // Load FAQ
+        const faqs = [
+            {
+                question: "How quickly will I see results after placing an order?",
+                answer: "Most orders start processing within minutes of payment confirmation. Depending on the service and quantity ordered, delivery typically completes within 24-48 hours. We use a natural drip-feed delivery method to ensure your account's safety and make the growth look organic."
+            },
+            {
+                question: "Are the followers and engagement real?",
+                answer: "Yes! Unlike many competitors who deliver bot accounts, we provide high-quality profiles with real profile pictures, posts, and activity. While we cannot guarantee they will engage with your specific content (as that depends on content quality), our followers look and behave like authentic accounts."
+            },
+            {
+                question: "Is it safe to use your services? Will my account get banned?",
+                answer: "Absolutely safe. We use industry-best practices and comply with all platform guidelines. Our delivery methods are designed to appear completely natural and organic. We've served over 50,000 customers without a single account ban. Your account security is our top priority."
+            },
+            {
+                question: "What payment methods do you accept?",
+                answer: "We accept multiple payment methods for your convenience including UPI (Google Pay, PhonePe, Paytm), net banking, credit/debit cards, and popular digital wallets. All payments are processed through secure, encrypted gateways."
+            },
+            {
+                question: "Do you offer a refill or money-back guarantee?",
+                answer: "Yes, we offer a comprehensive refill guarantee. If you experience any drop in followers or engagement within 30 days of delivery, we'll refill them completely free of charge. Additionally, if we fail to deliver your order, you're entitled to a full refund under our money-back guarantee."
+            },
+            {
+                question: "Can I split my order across multiple posts or accounts?",
+                answer: "Absolutely! When placing your order, you can specify how you'd like your order distributed. For example, if you order 1000 followers, you can split them across multiple accounts or posts as needed. Just include the details in your order instructions."
+            },
+            {
+                question: "Do I need to provide my account password?",
+                answer: "No, never! We never ask for your password or any sensitive account information. All we need is your public profile URL or post link to deliver the service. Be wary of any service that asks for your password - it's a security risk."
+            },
+            {
+                question: "How do I contact customer support?",
+                answer: "Our dedicated support team is available 24/7 to assist you. You can reach us via email at ataaiindia@gmail.com, call us at +91 79700 39302, or use our live chat feature for instant assistance. We typically respond within minutes."
+            }
+        ];
+
+        const faqContainer = document.getElementById('faqContainer');
+        if (faqContainer) {
+            faqContainer.innerHTML = faqs.map((faq, index) => `
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>${faq.question}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>${faq.answer}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFAQ(element) {
+            const isActive = element.classList.contains('active');
+            // Close all FAQs
+            document.querySelectorAll('.faq-item').forEach(item => item.classList.remove('active'));
+            // Open clicked FAQ if it wasn't active
+            if (!isActive) {
+                element.classList.add('active');
+            }
+        }
+
+        // Modal Functions
+        function openModal(type) {
+            const modal = document.getElementById('contentModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            let content = '';
+            
+            switch(type) {
+                case 'terms':
+                    content = getTermsOfService();
+                    break;
+                case 'privacy':
+                    content = getPrivacyPolicy();
+                    break;
+                case 'refund':
+                    content = getRefundPolicy();
+                    break;
+            }
+            
+            modalBody.innerHTML = content;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('contentModal').classList.remove('active');
+        }
+
+        document.getElementById('contentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        function getTermsOfService() {
+            return `
+                <h2 style="font-family: 'Space Grotesk', sans-serif; color: var(--primary-light); margin-bottom: 2rem;">Terms of Service</h2>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Last updated: January 2024</p>
+                
+                <h3>1. Acceptance of Terms</h3>
+                <p>By accessing and using SocialBoost services, you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, please do not use our services.</p>
+                
+                <h3>2. Service Description</h3>
+                <p>SocialBoost provides social media growth services including but not limited to followers, likes, views, subscribers, and engagement metrics for various social media platforms. All services are delivered as described on our platform.</p>
+                
+                <h3>3. User Obligations</h3>
+                <ul>
+                    <li>You must provide accurate and complete information when placing orders</li>
+                    <li>You are responsible for maintaining the confidentiality of your account</li>
+                    <li>You must not use our services for any illegal or unauthorized purposes</li>
+                    <li>You agree not to violate any platform's terms of service through our service usage</li>
+                </ul>
+                
+                <h3>4. Payment Terms</h3>
+                <p>All payments must be made in advance. We accept various payment methods as displayed on our platform. Prices are subject to change without notice, but existing orders will not be affected.</p>
+                
+                <h3>5. Refund Policy</h3>
+                <p>Refunds are provided under specific conditions as outlined in our Refund Policy. Generally, refunds are issued if we fail to deliver the ordered service within the specified timeframe.</p>
+                
+                <h3>6. Limitation of Liability</h3>
+                <p>SocialBoost shall not be liable for any indirect, incidental, special, or consequential damages resulting from the use or inability to use our services. We do not guarantee specific engagement rates or viral success.</p>
+                
+                <h3>7. Modifications to Service</h3>
+                <p>We reserve the right to modify or discontinue any service with or without notice. We shall not be liable to you or any third party for any modification, suspension, or discontinuance of the service.</p>
+                
+                <h3>8. Contact Information</h3>
+                <p>For questions about these Terms of Service, please contact us at:</p>
+                <p>📧 Email: <a href="mailto:ataaiindia@gmail.com" style="color: var(--primary-light);">ataaiindia@gmail.com</a></p>
+                <p>📞 Phone: <a href="tel:+917970039302" style="color: var(--primary-light);">+91 79700 39302</a></p>
+            `;
+        }
+
+        function getPrivacyPolicy() {
+            return `
+                <h2 style="font-family: 'Space Grotesk', sans-serif; color: var(--primary-light); margin-bottom: 2rem;">Privacy Policy</h2>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Last updated: January 2024</p>
+                
+                <h3>1. Information We Collect</h3>
+                <p>We collect information that you provide directly to us, including:</p>
+                <ul>
+                    <li>Name and email address when creating an account</li>
+                    <li>Payment information processed securely through third-party gateways</li>
+                    <li>Order details and social media profile URLs</li>
+                    <li>Communication records when you contact our support team</li>
+                </ul>
+                
+                <h3>2. How We Use Your Information</h3>
+                <p>Your information is used to:</p>
+                <ul>
+                    <li>Process and deliver your orders</li>
+                    <li>Communicate with you about your account and services</li>
+                    <li>Improve our services and user experience</li>
+                    <li>Send important updates and promotional materials (with consent)</li>
+                </ul>
+                
+                <h3>3. Data Security</h3>
+                <p>We implement industry-standard security measures to protect your personal information. All data is encrypted during transmission and storage. We never store complete payment card details on our servers.</p>
+                
+                <h3>4. Data Sharing</h3>
+                <p>We do not sell, trade, or rent your personal information to third parties. We may share information with trusted service providers who assist in operating our platform, subject to confidentiality agreements.</p>
+                
+                <h3>5. Cookies and Tracking</h3>
+                <p>We use cookies and similar tracking technologies to enhance your browsing experience, analyze site traffic, and understand user behavior. You can control cookie preferences through your browser settings.</p>
+                
+                <h3>6. Third-Party Links</h3>
+                <p>Our service may contain links to third-party websites. We are not responsible for the privacy practices or content of these external sites. We encourage you to review their privacy policies.</p>
+                
+                <h3>7. Your Rights</h3>
+                <p>You have the right to access, correct, or delete your personal information. You can request a copy of your data or ask for its deletion by contacting our support team.</p>
+                
+                <h3>8. Contact Us</h3>
+                <p>For privacy-related inquiries, please contact:</p>
+                <p>📧 Email: <a href="mailto:ataaiindia@gmail.com" style="color: var(--primary-light);">ataaiindia@gmail.com</a></p>
+                <p>📞 Phone: <a href="tel:+917970039302" style="color: var(--primary-light);">+91 79700 39302</a></p>
+            `;
+        }
+
+        function getRefundPolicy() {
+            return `
+                <h2 style="font-family: 'Space Grotesk', sans-serif; color: var(--primary-light); margin-bottom: 2rem;">Refund Policy</h2>
+                <p style="color: var(--gray); margin-bottom: 1rem;">Last updated: January 2024</p>
+                
+                <h3>1. Refund Eligibility</h3>
+                <p>You may be eligible for a refund under the following circumstances:</p>
+                <ul>
+                    <li>We fail to deliver your order within the specified timeframe</li>
+                    <li>The delivered service significantly differs from what was ordered</li>
+                    <li>You experience a drop of more than 20% within the guarantee period</li>
+                    <li>Duplicate charges or billing errors occur</li>
+                </ul>
+                
+                <h3>2. Non-Refundable Situations</h3>
+                <p>Refunds will not be issued in the following cases:</p>
+                <ul>
+                    <li>Change of mind after order has been processed</li>
+                    <li>Account bans due to violation of platform terms (not related to our service)</li>
+                    <li>Incorrect order details provided by the customer</li>
+                    <li>Orders that have been fully or partially delivered</li>
+                </ul>
+                
+                <h3>3. Refill Guarantee</h3>
+                <p>We offer a 30-day refill guarantee on most services. If you experience any drop in followers or engagement, contact us within 30 days, and we'll refill them at no additional cost.</p>
+                
+                <h3>4. Refund Process</h3>
+                <p>To request a refund:</p>
+                <ol style="color: var(--gray); line-height: 2; padding-left: 2rem;">
+                    <li>Contact our support team at ataaiindia@gmail.com</li>
+                    <li>Provide your order ID and reason for refund</li>
+                    <li>Our team will review your request within 24-48 hours</li>
+                    <li>Approved refunds are processed within 5-7 business days</li>
+                </ol>
+                
+                <h3>5. Contact for Refunds</h3>
+                <p>For refund inquiries, reach out to us:</p>
+                <p>📧 Email: <a href="mailto:ataaiindia@gmail.com" style="color: var(--primary-light);">ataaiindia@gmail.com</a></p>
+                <p>📞 Phone: <a href="tel:+917970039302" style="color: var(--primary-light);">+91 79700 39302</a></p>
+            `;
+        }
+
+        console.log('🌟 SocialBoost - Premium 3D Experience Ready!');
+        console.log('📱 Play Store Download Available');
+        console.log('📧 Support: ataaiindia@gmail.com');
+        console.log('📞 Contact: +91 79700 39302');
+    </script>
+</body>
+</html>
